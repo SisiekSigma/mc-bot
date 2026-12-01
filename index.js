@@ -1,33 +1,38 @@
-const express = require('express');
 const mineflayer = require('mineflayer');
+const express = require('express');
 
 const app = express();
-app.get('/', (req, res) => res.send('Bot dziala!'));
-app.listen(process.env.PORT || 8000, () => console.log('Serwer HTTP gotowy'));
+app.get('/', (req, res) => res.send('Bot AFK dziala!'));
+app.listen(process.env.PORT || 3000);
 
-function createBot() {
-  const bot = mineflayer.createBot({
-    host: 'sigmyzosiedla.mchosting.pl',
-    username: 'BotAFK',
-    version: '1.21.11',
-    auth: 'offline'
-  });
+const config = {
+  host: 'sigmyzosiedla.play-mc.fun', // np. 's1.cloudy.pl' (bez portu!)
+  port: 50456,                     // wpisz swój port (liczba po dwukropku!)
+  username: 'BotAFK_247',
+  version: '1.21.11'
+};
+
+function startBot() {
+  const bot = mineflayer.createBot(config);
 
   bot.on('spawn', () => {
-    console.log('Bot dolaczyl na serwer!');
+    console.log('Bot wszedl na serwer!');
     setInterval(() => {
+      if (!bot.entity) return;
       bot.setControlState('jump', true);
-      setTimeout(() => bot.setControlState('jump', false), 500);
-    }, 30000);
+      setTimeout(() => bot.setControlState('jump', false), 300);
+      bot.look(Math.random() * Math.PI * 2, 0);
+    }, 15000);
   });
 
-  bot.on('kicked', (reason) => console.log('Wyrzucono za:', reason));
-  bot.on('error', (err) => console.log('Blad bota:', err));
-
   bot.on('end', () => {
-    console.log('Rozlaczono. Ponowne laczenie za 10 sekund...');
-    setTimeout(createBot, 10000);
+    console.log('Rozlaczono. Ponowne polaczenie za 10s...');
+    setTimeout(startBot, 10000);
+  });
+
+  bot.on('error', (err) => {
+    console.log('Blad:', err.message);
   });
 }
 
-createBot();
+startBot();
