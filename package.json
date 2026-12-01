@@ -1,5 +1,5 @@
 {
-  "name": "mc-afk-bot",
+  "name": "mc-bot-afk",
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
@@ -7,6 +7,6 @@
   },
   "dependencies": {
     "express": "^4.18.2",
-    "mineflayer": "latest"
+    "mineflayer": "^4.20.1"
   }
 }
