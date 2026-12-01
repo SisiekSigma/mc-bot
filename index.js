@@ -3,20 +3,24 @@ const express = require('express');
 
 const app = express();
 app.get('/', (req, res) => res.send('Bot AFK dziala!'));
-app.listen(process.env.PORT || 3000);
+app.listen(process.env.PORT || 3000, () => {
+  console.log('Serwer WWW wystartowal, lacze z Minecraftem...');
+  startBot();
+});
 
 const config = {
   host: 'sigmyzosiedla.play-mc.fun', // np. 's1.cloudy.pl' (bez portu!)
-  port: 50456,                     // wpisz swój port (liczba po dwukropku!)
+  port: 50456,
   username: 'BotAFK_247',
   version: '1.21.11'
 };
 
 function startBot() {
+  console.log('Proba polaczenia z ' + config.host + ':' + config.port);
   const bot = mineflayer.createBot(config);
 
   bot.on('spawn', () => {
-    console.log('Bot wszedl na serwer!');
+    console.log('SUKCES! Bot wszedl na serwer!');
     setInterval(() => {
       if (!bot.entity) return;
       bot.setControlState('jump', true);
@@ -25,14 +29,16 @@ function startBot() {
     }, 15000);
   });
 
+  bot.on('kicked', (reason) => {
+    console.log('Wyrzucono bota:', reason);
+  });
+
   bot.on('end', () => {
     console.log('Rozlaczono. Ponowne polaczenie za 10s...');
     setTimeout(startBot, 10000);
   });
 
   bot.on('error', (err) => {
-    console.log('Blad:', err.message);
+    console.log('Blad polaczenia:', err.message);
   });
 }
-
-startBot();
