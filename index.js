@@ -1,12 +1,15 @@
 const mineflayer = require('mineflayer');
 const express = require('express');
 
-const app = express();
-app.get('/', (req, res) => res.send('Bot AFK dziala!'));
-app.listen(process.env.PORT || 3000, () => {
-  console.log('Serwer WWW wystartowal, lacze z Minecraftem...');
-  setTimeout(startBot, 5000);
-});
+const config = {
+  host: '149.86.227.106',
+  port: 50456,
+  username: 'BotAFK_247',
+  version: '1.20.4',
+  hideErrors: true,
+  checkTimeoutInterval: 60000
+};
+
 
 const config = {
   host: '149.86.227.106',
