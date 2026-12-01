@@ -9,11 +9,12 @@ app.listen(process.env.PORT || 3000, () => {
 });
 
 const config = {
-  host: 'zloty-zombie-62.free.cldly.gg', // np. 's1.cloudy.pl' (bez portu!)
+  host: '149.86.227.106',
   port: 50456,
   username: 'BotAFK_247',
-  version: '1.21.11'
+  version: '1.21.4'
 };
+
 
 function startBot() {
   console.log('Proba polaczenia z ' + config.host + ':' + config.port);
