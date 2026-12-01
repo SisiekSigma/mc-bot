@@ -5,7 +5,7 @@ const app = express();
 app.get('/', (req, res) => res.send('Bot AFK dziala!'));
 app.listen(process.env.PORT || 3000, () => {
   console.log('Serwer WWW wystartowal, lacze z Minecraftem...');
-  startBot();
+  setTimeout(startBot, 5000);
 });
 
 const config = {
@@ -15,6 +15,16 @@ const config = {
   version: '1.21.4'
 };
 
+let reconnectTimer = null;
+
+function zaplanujRestart() {
+  if (reconnectTimer) return;
+  console.log('Ponowne polaczenie za 25 sekund...');
+  reconnectTimer = setTimeout(() => {
+    reconnectTimer = null;
+    startBot();
+  }, 25000);
+}
 
 function startBot() {
   console.log('Proba polaczenia z ' + config.host + ':' + config.port);
@@ -35,11 +45,12 @@ function startBot() {
   });
 
   bot.on('end', () => {
-    console.log('Rozlaczono. Ponowne polaczenie za 10s...');
-    setTimeout(startBot, 10000);
+    console.log('Rozlaczono.');
+    zaplanujRestart();
   });
 
   bot.on('error', (err) => {
     console.log('Blad polaczenia:', err.message);
+    zaplanujRestart();
   });
 }
