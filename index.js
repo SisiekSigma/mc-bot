@@ -30,6 +30,14 @@ function startBot() {
   console.log('Proba polaczenia z ' + config.host + ':' + config.port);
   const bot = mineflayer.createBot(config);
 
+  bot.on('login', () => {
+    console.log('Bot zalogowany do sieci! Czekam na zaladowanie swiata (spawn)...');
+  });
+
+  bot.on('message', (msg) => {
+    console.log('[CZAT]:', msg.toString());
+  });
+
   bot.on('spawn', () => {
     console.log('SUKCES! Bot wszedl na serwer!');
     setInterval(() => {
@@ -44,8 +52,8 @@ function startBot() {
     console.log('Wyrzucono bota:', reason);
   });
 
-  bot.on('end', () => {
-    console.log('Rozlaczono.');
+  bot.on('end', (reason) => {
+    console.log('Rozlaczono:', reason);
     zaplanujRestart();
   });
 
