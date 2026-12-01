@@ -9,7 +9,7 @@ app.listen(process.env.PORT || 3000, () => {
 });
 
 const config = {
-  host: 'sigmyzosiedla.play-mc.fun', // np. 's1.cloudy.pl' (bez portu!)
+  host: 'zloty-zombie-62.free.cldly.gg', // np. 's1.cloudy.pl' (bez portu!)
   port: 50456,
   username: 'BotAFK_247',
   version: '1.21.11'
