@@ -12,7 +12,7 @@ const config = {
   host: '149.86.227.106',
   port: 50456,
   username: 'BotAFK_247',
-  version: '1.21.11'
+  version: '1.21.4'
 };
 
 let reconnectTimer = null;
