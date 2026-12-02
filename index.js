@@ -12,7 +12,7 @@ function polaczBota() {
   if (polaczony) return;
   polaczony = true;
 
-  const nick = 'Zbychu_Andrzej' + numerBota; // maks. 15-16 znakow
+  const nick = 'Zbychu_Andrzej' + numerBota;
   console.log('Wchodze na serwer jako ' + nick + '...');
 
   const client = mc.createClient({
@@ -27,15 +27,25 @@ function polaczBota() {
     console.log('SUKCES! ' + nick + ' wszedl i zostaje na serwerze 24/7!');
   });
 
+  // Automatyczne klikniecie "Odrodz sie" po smierci bota!
+  client.on('update_health', (packet) => {
+    if (packet.health <= 0) {
+      console.log(nick + ' zginal! Odradzam automatycznie...');
+      setTimeout(() => {
+        try {
+          client.write('client_command', { actionId: 0 });
+        } catch (e) {}
+      }, 1000);
+    }
+  });
+
   client.on('kick_disconnect', (packet) => {
     const powod = JSON.stringify(packet.reason);
     console.log('Wyrzucono:', powod);
     polaczony = false;
 
-    // Jesli nick jest juz na serwerze -> ten proces zmienia swoj numer i NIE wyrzuca pierwszego bota!
     if (powod.includes('duplicate_login') || powod.includes('another location')) {
       numerBota = (numerBota === 1) ? 2 : 1;
-      console.log('Nick zajety! Przelaczam sie na Zbychu_Andrzej' + numerBota);
     }
     setTimeout(polaczBota, 15000);
   });
