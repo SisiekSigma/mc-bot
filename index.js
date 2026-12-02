@@ -1,10 +1,10 @@
-const mineflayer = require('mineflayer');
+const mc = require('minecraft-protocol');
 const express = require('express');
 
 const app = express();
-app.get('/', (req, res) => res.send('Zbychu_Andrzej23 jest online!'));
+app.get('/', (req, res) => res.send('Zbychu_Andrzej23 jest online 24/7!'));
 app.listen(process.env.PORT || 3000, () => {
-  console.log('Serwer WWW wystartowal, uruchamiam Zbychu_Andrzej23...');
+  console.log('Serwer WWW dziala, uruchamiam lekkiego klienta MC...');
   setTimeout(startBot, 10000);
 });
 
@@ -13,21 +13,13 @@ const config = {
   port: 50456,
   username: 'Zbychu_Andrzej23',
   version: '1.20.1',
-  physicsEnabled: false,
-  hideErrors: true,
-  checkTimeoutInterval: 180000
+  hideErrors: true
 };
 
 let reconnectTimer = null;
-let activityInterval = null;
-let zatrzymajNaStale = false;
 
 function zaplanujRestart() {
-  if (activityInterval) {
-    clearInterval(activityInterval);
-    activityInterval = null;
-  }
-  if (zatrzymajNaStale || reconnectTimer) return;
+  if (reconnectTimer) return;
   console.log('Ponowne polaczenie za 20 sekund...');
   reconnectTimer = setTimeout(() => {
     reconnectTimer = null;
@@ -36,36 +28,28 @@ function zaplanujRestart() {
 }
 
 function startBot() {
-  if (zatrzymajNaStale) return;
-  console.log('Proba polaczenia jako ' + config.username);
-  const bot = mineflayer.createBot(config);
+  console.log('Laczenie jako ' + config.username + '...');
+  const client = mc.createClient(config);
 
-  bot.on('spawn', () => {
-    console.log('SUKCES! ' + config.username + ' wszedl na serwer i stoi stabilnie!');
-    if (activityInterval) clearInterval(activityInterval);
-    // Co 4 sekundy wysyla lekki pakiet ruchu/reki, zeby utrzymac zywe polaczenie TCP
-    activityInterval = setInterval(() => {
-      if (!bot.entity) return;
-      bot.swingArm('right');
-      bot.look(bot.entity.yaw + 0.1, 0, true);
-    }, 4000);
+  client.on('login', () => {
+    console.log('SUKCES! ' + config.username + ' zalogowany i stoi stabilnie bez parsowania pakietow!');
   });
 
-  bot.on('kicked', (reason) => {
-    const tekst = JSON.stringify(reason);
-    console.log('Wyrzucono bota:', tekst);
-    if (tekst.includes('another location') || tekst.includes('already') || tekst.includes('logged in')) {
-      zatrzymajNaStale = true;
-    }
+  client.on('kick_disconnect', (packet) => {
+    console.log('Wyrzucono:', packet.reason);
   });
 
-  bot.on('end', (reason) => {
-    console.log('Rozlaczono:', reason);
+  client.on('disconnect', (packet) => {
+    console.log('Rozlaczono:', packet.reason);
+  });
+
+  client.on('end', () => {
+    console.log('Polaczenie zakonczone.');
     zaplanujRestart();
   });
 
-  bot.on('error', (err) => {
-    console.log('Blad polaczenia:', err.message);
+  client.on('error', (err) => {
+    console.log('Blad:', err.message);
     zaplanujRestart();
   });
 }
