@@ -2,68 +2,60 @@ const mc = require('minecraft-protocol');
 const express = require('express');
 
 const app = express();
-app.get('/', (req, res) => res.send('Zbychu_Andrzej23 jest online 24/7!'));
+app.get('/', (req, res) => res.send('Zbychu_Andrzej jest online 24/7!'));
 app.listen(process.env.PORT || 3000);
 
-const config = {
-  host: '149.86.227.106',
-  port: 50456,
-  username: 'Zbychu_Andrzej23',
-  version: '1.20.1',
-  hideErrors: true
-};
-
+let numerBota = 1;
 let polaczony = false;
-
-// Co 15 sekund sprawdza listę graczy na serwerze - wchodzi ZAWSZE, jeśli nie ma jeszcze Zbychu_Andrzej23!
-setInterval(() => {
-  if (polaczony) return;
-
-  mc.ping({ host: config.host, port: config.port, version: config.version }, (err, res) => {
-    if (err) {
-      console.log('Serwer offline lub brak odpowiedzi ping:', err.message);
-      return;
-    }
-
-    const listaGraczy = (res.players && res.players.sample) ? res.players.sample : [];
-    const botJuzJest = listaGraczy.some(gracz => gracz.name === config.username);
-
-    if (botJuzJest) {
-      console.log(config.username + ' jest juz na serwerze - czekam.');
-    } else {
-      polaczBota();
-    }
-  });
-}, 15000);
 
 function polaczBota() {
   if (polaczony) return;
   polaczony = true;
-  console.log('Wchodze na serwer jako ' + config.username + '...');
 
-  const client = mc.createClient(config);
+  const nick = 'Zbychu_Andrzej' + numerBota; // maks. 15-16 znakow
+  console.log('Wchodze na serwer jako ' + nick + '...');
+
+  const client = mc.createClient({
+    host: '149.86.227.106',
+    port: 50456,
+    username: nick,
+    version: '1.20.1',
+    hideErrors: true
+  });
 
   client.on('login', () => {
-    console.log('SUKCES! ' + config.username + ' wszedl i zostaje na serwerze 24/7!');
+    console.log('SUKCES! ' + nick + ' wszedl i zostaje na serwerze 24/7!');
   });
 
   client.on('kick_disconnect', (packet) => {
-    console.log('Wyrzucono:', packet.reason);
+    const powod = JSON.stringify(packet.reason);
+    console.log('Wyrzucono:', powod);
     polaczony = false;
+
+    // Jesli nick jest juz na serwerze -> ten proces zmienia swoj numer i NIE wyrzuca pierwszego bota!
+    if (powod.includes('duplicate_login') || powod.includes('another location')) {
+      numerBota = (numerBota === 1) ? 2 : 1;
+      console.log('Nick zajety! Przelaczam sie na Zbychu_Andrzej' + numerBota);
+    }
+    setTimeout(polaczBota, 15000);
   });
 
   client.on('disconnect', (packet) => {
     console.log('Rozlaczono:', packet.reason);
     polaczony = false;
+    setTimeout(polaczBota, 15000);
   });
 
   client.on('end', () => {
-    console.log('Rozlaczono z serwerem.');
     polaczony = false;
+    setTimeout(polaczBota, 15000);
   });
 
   client.on('error', (err) => {
     console.log('Blad:', err.message);
     polaczony = false;
+    setTimeout(polaczBota, 15000);
   });
 }
+
+setTimeout(polaczBota, 5000);
