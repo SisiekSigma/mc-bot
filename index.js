@@ -2,10 +2,8 @@ const mc = require('minecraft-protocol');
 const express = require('express');
 
 const app = express();
-app.get('/', (req, res) => res.send('Zbychu_Andrzej23 jest online 24/7!'));
-app.listen(process.env.PORT || 3000, () => {
-  console.log('Serwer WWW dziala!');
-});
+app.get('/', (req, res) => res.send('Bot czuwa 24/7!'));
+app.listen(process.env.PORT || 3000);
 
 const config = {
   host: '149.86.227.106',
@@ -15,56 +13,55 @@ const config = {
   hideErrors: true
 };
 
-let aktywnyKlient = null;
-let reconnectTimer = null;
+let polaczony = false;
 
-function zaplanujRestart(sekundy) {
-  if (reconnectTimer) return;
-  console.log('Ponowne polaczenie za ' + sekundy + 's...');
-  reconnectTimer = setTimeout(() => {
-    reconnectTimer = null;
-    startBot();
-  }, sekundy * 1000);
-}
+// Co 20 sekund sprawdza pingiem, czy na serwerze jest gracz - wchodzi TYLKO gdy serwer jest pusty (0 graczy)!
+setInterval(() => {
+  if (polaczony) return;
 
-function startBot() {
-  // Zawsze zamyka poprzedni klient przed otwarciem nowego - zero duplicate_login!
-  if (aktywnyKlient) {
-    try {
-      aktywnyKlient.removeAllListeners();
-      aktywnyKlient.end();
-    } catch (e) {}
-    aktywnyKlient = null;
-  }
+  mc.ping({ host: config.host, port: config.port, version: config.version }, (err, res) => {
+    if (err) {
+      console.log('Serwer offline lub brak odpowiedzi ping:', err.message);
+      return;
+    }
+    const online = res.players ? res.players.online : 0;
+    console.log('Sprawdzam serwer... Graczy online: ' + online);
 
-  console.log('Laczenie jako ' + config.username + '...');
+    // Wchodzi TYLKO wtedy, gdy na serwerze jest 0 graczy (nie ma zadnej kopii bota!)
+    if (online === 0) {
+      polaczBota();
+    }
+  });
+}, 20000);
+
+function polaczBota() {
+  if (polaczony) return;
+  polaczony = true;
+  console.log('Serwer pusty! Wchodze jako ' + config.username + '...');
+
   const client = mc.createClient(config);
-  aktywnyKlient = client;
 
   client.on('login', () => {
-    console.log('SUKCES! ' + config.username + ' zalogowany i stoi stabilnie!');
+    console.log('SUKCES! ' + config.username + ' wszedl i trzyma serwer!');
   });
 
   client.on('kick_disconnect', (packet) => {
     console.log('Wyrzucono:', packet.reason);
-    zaplanujRestart(35);
+    polaczony = false;
   });
 
   client.on('disconnect', (packet) => {
     console.log('Rozlaczono:', packet.reason);
-    zaplanujRestart(35);
+    polaczony = false;
   });
 
   client.on('end', () => {
-    console.log('Polaczenie zakonczone.');
-    zaplanujRestart(35);
+    console.log('Rozlaczono z serwerem.');
+    polaczony = false;
   });
 
   client.on('error', (err) => {
     console.log('Blad:', err.message);
-    zaplanujRestart(35);
+    polaczony = false;
   });
 }
-
-// Uruchamia bota dokladnie RAZ 15 sekund po starcie serwera
-setTimeout(startBot, 15000);
