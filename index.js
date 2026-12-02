@@ -12,7 +12,7 @@ const config = {
   host: '149.86.227.106',
   port: 50456,
   username: 'BotAFK_247',
-  version: '1.20.4',
+  version: '1.20.1',
   hideErrors: true,
   checkTimeoutInterval: 60000
 };
