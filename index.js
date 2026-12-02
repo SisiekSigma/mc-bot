@@ -12,11 +12,12 @@ app.listen(process.env.PORT || 3000, () => {
 const config = {
   host: '149.86.227.106',
   port: 50456,
-  username: 'Zbychowy_Andrzej23',
+  username: 'Zbychu_Andrzej23', // dokładnie 16 znaków (maksymalny limit Minecrafta!)
   version: '1.20.1',
   hideErrors: true,
   checkTimeoutInterval: 120000
 };
+
 
 let reconnectTimer = null;
 let zatrzymajNaStale = false;
