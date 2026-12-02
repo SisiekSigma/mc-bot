@@ -1,6 +1,13 @@
 const mineflayer = require('mineflayer');
 const express = require('express');
 
+const app = express();
+app.get('/', (req, res) => res.send('Bot AFK dziala!'));
+app.listen(process.env.PORT || 3000, () => {
+  console.log('Serwer WWW wystartowal, lacze z Minecraftem...');
+  setTimeout(startBot, 5000);
+});
+
 const config = {
   host: '149.86.227.106',
   port: 50456,
@@ -8,14 +15,6 @@ const config = {
   version: '1.20.4',
   hideErrors: true,
   checkTimeoutInterval: 60000
-};
-
-
-const config = {
-  host: '149.86.227.106',
-  port: 50456,
-  username: 'BotAFK_247',
-  version: '1.21.4'
 };
 
 let reconnectTimer = null;
@@ -34,11 +33,7 @@ function startBot() {
   const bot = mineflayer.createBot(config);
 
   bot.on('login', () => {
-    console.log('Bot zalogowany do sieci! Czekam na zaladowanie swiata (spawn)...');
-  });
-
-  bot.on('message', (msg) => {
-    console.log('[CZAT]:', msg.toString());
+    console.log('Bot zalogowany! Czekam na spawn...');
   });
 
   bot.on('spawn', () => {
@@ -55,8 +50,8 @@ function startBot() {
     console.log('Wyrzucono bota:', reason);
   });
 
-  bot.on('end', (reason) => {
-    console.log('Rozlaczono:', reason);
+  bot.on('end', () => {
+    console.log('Rozlaczono.');
     zaplanujRestart();
   });
 
