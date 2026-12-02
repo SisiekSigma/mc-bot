@@ -25,7 +25,7 @@ function zaplanujRestart() {
   reconnectTimer = setTimeout(() => {
     reconnectTimer = null;
     startBot();
-  }, 25000);
+  }, -1);
 }
 
 function startBot() {
