@@ -2,7 +2,7 @@ const mc = require('minecraft-protocol');
 const express = require('express');
 
 const app = express();
-app.get('/', (req, res) => res.send('Bot czuwa 24/7!'));
+app.get('/', (req, res) => res.send('Zbychu_Andrzej23 jest online 24/7!'));
 app.listen(process.env.PORT || 3000);
 
 const config = {
@@ -15,7 +15,7 @@ const config = {
 
 let polaczony = false;
 
-// Co 20 sekund sprawdza pingiem, czy na serwerze jest gracz - wchodzi TYLKO gdy serwer jest pusty (0 graczy)!
+// Co 15 sekund sprawdza listę graczy na serwerze - wchodzi ZAWSZE, jeśli nie ma jeszcze Zbychu_Andrzej23!
 setInterval(() => {
   if (polaczony) return;
 
@@ -24,25 +24,27 @@ setInterval(() => {
       console.log('Serwer offline lub brak odpowiedzi ping:', err.message);
       return;
     }
-    const online = res.players ? res.players.online : 0;
-    console.log('Sprawdzam serwer... Graczy online: ' + online);
 
-    // Wchodzi TYLKO wtedy, gdy na serwerze jest 0 graczy (nie ma zadnej kopii bota!)
-    if (online === 0) {
+    const listaGraczy = (res.players && res.players.sample) ? res.players.sample : [];
+    const botJuzJest = listaGraczy.some(gracz => gracz.name === config.username);
+
+    if (botJuzJest) {
+      console.log(config.username + ' jest juz na serwerze - czekam.');
+    } else {
       polaczBota();
     }
   });
-}, 20000);
+}, 15000);
 
 function polaczBota() {
   if (polaczony) return;
   polaczony = true;
-  console.log('Serwer pusty! Wchodze jako ' + config.username + '...');
+  console.log('Wchodze na serwer jako ' + config.username + '...');
 
   const client = mc.createClient(config);
 
   client.on('login', () => {
-    console.log('SUKCES! ' + config.username + ' wszedl i trzyma serwer!');
+    console.log('SUKCES! ' + config.username + ' wszedl i zostaje na serwerze 24/7!');
   });
 
   client.on('kick_disconnect', (packet) => {
