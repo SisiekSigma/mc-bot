@@ -2,17 +2,16 @@ const mineflayer = require('mineflayer');
 
 function startBot() {
   const bot = mineflayer.createBot({
-    host: 'sigmy_z_osiedla.aternos.me',
+    host: 'goat.aternos.host',
     port: 17565,
     username: 'SisiekPL',
     auth: 'offline',
-    version: false // automatycznie wykryje wersję serwera
+    version: false
   });
 
   bot.on('spawn', () => {
-    console.log('Bot wszedł na serwer sigmy_z_osiedla.aternos.me');
+    console.log('Bot wszedł na serwer goat.aternos.host:17565');
 
-    // Anty-AFK: skakanie i obrót co 15 sekund
     setInterval(() => {
       bot.setControlState('jump', true);
       setTimeout(() => bot.setControlState('jump', false), 500);
