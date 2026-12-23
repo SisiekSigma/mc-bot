@@ -2,7 +2,7 @@ const mineflayer = require('mineflayer');
 
 function startBot() {
   const bot = mineflayer.createBot({
-    host: 'goat.aternos.host',
+    host: 'waryfish.aternos.host',
     port: 17565,
     username: 'SisiekPL',
     auth: 'offline',
