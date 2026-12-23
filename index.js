@@ -3,7 +3,7 @@ const mineflayer = require('mineflayer');
 function startBot() {
   const bot = mineflayer.createBot({
     host: 'sigmy_z_osiedla.aternos.me',
-    port: 25565,
+    port: 17565,
     username: 'SisiekPL',
     auth: 'offline',
     version: false // automatycznie wykryje wersję serwera
