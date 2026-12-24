@@ -17,7 +17,7 @@ function startBot() {
   }
 
   bot = mineflayer.createBot({
-    host: 'waryfish.aternos.host',
+    host: 'brocket.aternos.host',
     port: 17565, // upewnij się, że to aktualny port z Aternos -> Połącz
     username: 'SisiekPL',
     auth: 'offline',
